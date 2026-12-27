@@ -115,3 +115,138 @@ h1 span { color: var(--orange); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================
+   WEATHERWISE FLOATING CLOUD DECORATIONS
+========================================= */
+
+.app-shell {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.cloud-decorations {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.site-header,
+.page-content,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.floating-cloud {
+  position: absolute;
+  width: 125px;
+  height: auto;
+  color: #6ca4d6;
+  opacity: 0.48;
+  filter: blur(0.3px);
+  animation: cloud-float 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Upper-left cloud */
+.cloud-one {
+  top: 19%;
+  left: 1.5%;
+  width: 105px;
+  animation-delay: 0s;
+}
+
+/* Upper-right cloud */
+.cloud-two {
+  top: 34%;
+  right: 1.5%;
+  width: 155px;
+  opacity: 0.35;
+  animation-delay: -3s;
+}
+
+/* Lower-left cloud */
+.cloud-three {
+  top: 66%;
+  left: 2%;
+  width: 145px;
+  opacity: 0.32;
+  animation-delay: -5s;
+}
+
+/* Lower-right cloud */
+.cloud-four {
+  top: 83%;
+  right: 3%;
+  width: 105px;
+  opacity: 0.4;
+  animation-delay: -2s;
+}
+
+@keyframes cloud-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+
+  50% {
+    transform: translate3d(12px, -13px, 0);
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .cloud-one {
+    left: -35px;
+  }
+
+  .cloud-two {
+    right: -45px;
+  }
+
+  .cloud-three {
+    left: -45px;
+  }
+
+  .cloud-four {
+    right: -35px;
+  }
+}
+
+/* Mobile: keep the content clean and readable */
+@media (max-width: 640px) {
+  .floating-cloud {
+    width: 85px;
+    opacity: 0.2;
+  }
+
+  .cloud-one {
+    top: 17%;
+    left: -35px;
+  }
+
+  .cloud-two {
+    top: 39%;
+    right: -45px;
+  }
+
+  .cloud-three {
+    top: 70%;
+    left: -40px;
+  }
+
+  .cloud-four {
+    display: none;
+  }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .floating-cloud {
+    animation: none;
+  }
+}

@@ -21,6 +21,40 @@ const cities: City[] = [
   { name: "Paris, France", latitude: 48.8566, longitude: 2.3522, timezone: "Europe/Paris" },
 ];
 
+function CloudDecorations() {
+  return (
+    <div className="cloud-decorations" aria-hidden="true">
+      <svg className="floating-cloud cloud-one" viewBox="0 0 120 70" fill="none">
+        <path
+          d="M25 58C11 58 4 49 4 38C4 27 13 18 25 18C29 5 42 0 54 5C62 8 67 15 69 23C85 16 103 26 103 42C103 51 96 58 85 58H25Z"
+          fill="currentColor"
+        />
+      </svg>
+
+      <svg className="floating-cloud cloud-two" viewBox="0 0 120 70" fill="none">
+        <path
+          d="M25 58C11 58 4 49 4 38C4 27 13 18 25 18C29 5 42 0 54 5C62 8 67 15 69 23C85 16 103 26 103 42C103 51 96 58 85 58H25Z"
+          fill="currentColor"
+        />
+      </svg>
+
+      <svg className="floating-cloud cloud-three" viewBox="0 0 120 70" fill="none">
+        <path
+          d="M25 58C11 58 4 49 4 38C4 27 13 18 25 18C29 5 42 0 54 5C62 8 67 15 69 23C85 16 103 26 103 42C103 51 96 58 85 58H25Z"
+          fill="currentColor"
+        />
+      </svg>
+
+      <svg className="floating-cloud cloud-four" viewBox="0 0 120 70" fill="none">
+        <path
+          d="M25 58C11 58 4 49 4 38C4 27 13 18 25 18C29 5 42 0 54 5C62 8 67 15 69 23C85 16 103 26 103 42C103 51 96 58 85 58H25Z"
+          fill="currentColor"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function App() {
   const [city, setCity] = useState<City>(cities[0]);
   const [query, setQuery] = useState("");
@@ -37,14 +71,23 @@ export default function App() {
             <span className="brand-mark" aria-hidden="true">W</span>
             <span>WeatherWise</span>
           </a>
-          <span className="header-note">Make the most of the outdoors</span>
+          <span className="header-note">
+            Make the most of the outdoors
+          </span>
         </header>
+
+        {/* Floating clouds behind page content */}
+        <CloudDecorations />
 
         <main className="page-content">
           <section className="hero">
             <p className="eyebrow">Weather-aware activity planner</p>
-            <h1>Find your <span>outside moment.</span></h1>
-            <p className="hero-copy">A clear, practical view of local weather to help plan your next outdoor activity.</p>
+            <h1>
+              Find your <span>outside moment.</span>
+            </h1>
+            <p className="hero-copy">
+              A clear, practical view of local weather to help plan your next outdoor activity.
+            </p>
           </section>
 
           <section className="controls-panel" aria-label="Forecast preferences">
@@ -55,8 +98,19 @@ export default function App() {
               onQueryChange={setQuery}
               onCityChange={setCity}
             />
-            <ActivitySelector value={activity} onChange={setActivity} />
-            <button className="refresh-button" type="button" onClick={refresh} disabled={loading} aria-label="Refresh data">
+
+            <ActivitySelector
+              value={activity}
+              onChange={setActivity}
+            />
+
+            <button
+              className="refresh-button"
+              type="button"
+              onClick={refresh}
+              disabled={loading}
+              aria-label="Refresh data"
+            >
               {loading ? "Updating…" : "↻ Refresh data"}
             </button>
           </section>
@@ -65,18 +119,39 @@ export default function App() {
             <div className="error-panel" role="alert">
               <strong>We couldn't load the forecast.</strong>
               <p>{error}</p>
-              <button type="button" onClick={refresh}>Try again</button>
+              <button type="button" onClick={refresh}>
+                Try again
+              </button>
             </div>
           )}
 
-          {loading && !forecast ? <LoadingState /> : (
+          {loading && !forecast ? (
+            <LoadingState />
+          ) : (
             <>
-              <ForecastSummary forecast={forecast} activity={activity} cityName={city.name} />
+              <ForecastSummary
+                forecast={forecast}
+                activity={activity}
+                cityName={city.name}
+              />
+
               <ConditionsGrid conditions={conditions} />
-              <ErrorBoundary fallback={<div className="empty-state" role="status">The chart could not be displayed. Other weather information is still available.</div>}>
+
+              <ErrorBoundary
+                fallback={
+                  <div className="empty-state" role="status">
+                    The chart could not be displayed. Other weather information is still available.
+                  </div>
+                }
+              >
                 <ForecastChart points={points} />
               </ErrorBoundary>
-              {updatedAt && <p className="updated-note">Forecast retrieved {new Date(updatedAt).toLocaleString()}</p>}
+
+              {updatedAt && (
+                <p className="updated-note">
+                  Forecast retrieved {new Date(updatedAt).toLocaleString()}
+                </p>
+              )}
             </>
           )}
         </main>
