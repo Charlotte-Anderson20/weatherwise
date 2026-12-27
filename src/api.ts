@@ -1,101 +1,65 @@
+import type { City, ForecastResponse } from "./types";
 
-export type Hour = {
-  time: string;
-  temperature: number;
-  precipitation: number;
-  wind: number;
-  humidity: number;
-  code: number;
-};
+const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
+const NASA_POWER_URL = "https://power.larc.nasa.gov/api/temporal/daily/point";
 
-const API_CONFIG = {
-  openMeteoBaseUrl:
-    import.meta.env.VITE_OPEN_METEO_BASE_URL ||
-    "https://api.open-meteo.com/v1/forecast",
-
-  nasaPowerBaseUrl:
-    import.meta.env.VITE_NASA_POWER_BASE_URL ||
-    "https://power.larc.nasa.gov/api/temporal/daily/point",
-
-  forecastDays: Number(import.meta.env.VITE_FORECAST_DAYS || 3),
-
-  timezone: import.meta.env.VITE_FORECAST_TIMEZONE || "auto",
-
-  openMeteoHourly:
-    import.meta.env.VITE_OPEN_METEO_HOURLY ||
-    "temperature_2m,precipitation_probability,wind_speed_10m,relative_humidity_2m,weather_code",
-
-  openMeteoDaily:
-    import.meta.env.VITE_OPEN_METEO_DAILY || "sunrise,sunset",
-
-  nasaParameters:
-    import.meta.env.VITE_NASA_POWER_PARAMETERS ||
-    "T2M,RH2M,PRECTOTCORR,WS10M",
-
-  nasaCommunity:
-    import.meta.env.VITE_NASA_POWER_COMMUNITY || "RE",
-};
-
-export async function getForecast(lat: number, lon: number) {
+export async function getForecast(city: City, signal?: AbortSignal): Promise<ForecastResponse> {
   const params = new URLSearchParams({
-    latitude: String(lat),
-    longitude: String(lon),
-    hourly: API_CONFIG.openMeteoHourly,
-    daily: API_CONFIG.openMeteoDaily,
-    timezone: API_CONFIG.timezone,
-    forecast_days: String(API_CONFIG.forecastDays),
+    latitude: String(city.latitude),
+    longitude: String(city.longitude),
+    hourly: "temperature_2m,precipitation_probability,wind_speed_10m,relative_humidity_2m,weather_code",
+    forecast_days: "3",
+    timezone: city.timezone || "auto",
   });
 
-  const url = `${API_CONFIG.openMeteoBaseUrl}?${params.toString()}`;
+  const response = await fetch(`${FORECAST_URL}?${params.toString()}`, { signal });
+  if (!response.ok) throw new Error(`Weather service returned ${response.status}.`);
+  const data = await response.json();
 
-  const res = await fetch(url);
-
-  if (!res.ok) {
-    throw new Error("Weather provider is temporarily unavailable.");
+  if (!data?.hourly?.time || !Array.isArray(data.hourly.time)) {
+    throw new Error("The weather service returned incomplete forecast data.");
   }
 
-  const data = await res.json();
-
   return {
-    hourly: data.hourly,
-    daily: data.daily,
+    hourly: {
+      time: data.hourly.time,
+      temperature_2m: data.hourly.temperature_2m ?? [],
+      precipitation_probability: data.hourly.precipitation_probability ?? [],
+      wind_speed_10m: data.hourly.wind_speed_10m ?? [],
+      relative_humidity_2m: data.hourly.relative_humidity_2m ?? [],
+      weather_code: data.hourly.weather_code ?? [],
+    },
     timezone: data.timezone,
     updated: new Date().toISOString(),
   };
 }
 
-export async function getNasaPower(lat: number, lon: number) {
-  const date = new Date();
+export interface NasaPowerResponse {
+  T2M?: Record<string, number>;
+  RH2M?: Record<string, number>;
+  PRECTOTCORR?: Record<string, number>;
+  WS10M?: Record<string, number>;
+}
 
-  // NASA POWER daily data may not be available for the current day.
-  const end = new Date(date.getTime() - 86400000);
-  const start = new Date(end.getTime() - 6 * 86400000);
-
-  const formatDate = (value: Date) =>
-    `${value.getUTCFullYear()}${String(value.getUTCMonth() + 1).padStart(
-      2,
-      "0"
-    )}${String(value.getUTCDate()).padStart(2, "0")}`;
+export async function getNasaPower(city: City, signal?: AbortSignal): Promise<NasaPowerResponse> {
+  const end = new Date();
+  const start = new Date(end);
+  start.setDate(start.getDate() - 6);
+  const ymd = (date: Date) =>
+    `${date.getUTCFullYear()}${String(date.getUTCMonth() + 1).padStart(2, "0")}${String(date.getUTCDate()).padStart(2, "0")}`;
 
   const params = new URLSearchParams({
-    parameters: API_CONFIG.nasaParameters,
-    community: API_CONFIG.nasaCommunity,
-    longitude: String(lon),
-    latitude: String(lat),
-    start: formatDate(start),
-    end: formatDate(end),
+    parameters: "T2M,RH2M,PRECTOTCORR,WS10M",
+    community: "RE",
+    longitude: String(city.longitude),
+    latitude: String(city.latitude),
+    start: ymd(start),
+    end: ymd(end),
     format: "JSON",
   });
 
-  const url = `${API_CONFIG.nasaPowerBaseUrl}?${params.toString()}`;
-
-  const res = await fetch(url);
-
-  if (!res.ok) {
-    throw new Error("NASA POWER dataset could not be reached.");
-  }
-
-  const data = await res.json();
-
-  return data.properties.parameter;
+  const response = await fetch(`${NASA_POWER_URL}?${params.toString()}`, { signal });
+  if (!response.ok) throw new Error(`NASA POWER returned ${response.status}.`);
+  const data = await response.json();
+  return data?.properties?.parameter ?? {};
 }
