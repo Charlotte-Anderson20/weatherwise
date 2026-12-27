@@ -357,22 +357,27 @@ export default function App() {
           </div>
 
           <div className="controls">
+            
             <div className="location-control">
-              <label>
+              <label htmlFor="location-search">
                 <MapPin size={15} /> LOCATION
               </label>
 
               <div className="select-wrap">
-                <Search size={16} />
+                <Search size={16} aria-hidden="true" />
 
                 <input
+                  id="location-search"
+                  type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={city.name}
+                  placeholder={`Search locations...`}
+                  aria-label="Search locations"
+                  autoComplete="off"
                 />
 
                 <select
-                  value={city.name}
+                  value={filtered.some((c) => c.name === city.name) ? city.name : ""}
                   onChange={(e) => {
                     const selectedCity = cities.find(
                       (c) => c.name === e.target.value
@@ -380,10 +385,15 @@ export default function App() {
 
                     if (selectedCity) {
                       setCity(selectedCity);
+                      setQuery("");
                     }
                   }}
                   aria-label="Choose location"
                 >
+                  <option value="" disabled>
+                    {filtered.length ? "Choose a location" : "No matching locations"}
+                  </option>
+
                   {filtered.map((c) => (
                     <option key={c.name} value={c.name}>
                       {c.name}
@@ -391,7 +401,16 @@ export default function App() {
                   ))}
                 </select>
               </div>
+
+              {query && (
+                <p className="search-feedback" aria-live="polite">
+                  {filtered.length
+                    ? `${filtered.length} location${filtered.length === 1 ? "" : "s"} found`
+                    : "No locations match your search"}
+                </p>
+              )}
             </div>
+
 
             <div className="activity-control">
               <label>
