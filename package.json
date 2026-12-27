@@ -1,3 +1,4 @@
+
 {
   "name": "weatherwise",
   "private": true,
@@ -8,24 +9,26 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "test:run": "vitest run"
+    "test:run": "vitest run",
+    "test:accessibility": "vitest run src/tests/accessibility.test.tsx"
   },
   "dependencies": {
-    "@vitejs/plugin-react": "latest",
-    "framer-motion": "^11.18.2",
-    "lucide-react": "^0.468.0",
-    "react": "latest",
-    "react-dom": "latest",
-    "recharts": "^2.15.0",
-    "typescript": "latest",
-    "vite": "latest"
+    "@vitejs/plugin-react": "4.3.4",
+    "framer-motion": "11.18.2",
+    "lucide-react": "0.468.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "recharts": "2.15.0",
+    "typescript": "5.7.3",
+    "vite": "6.0.7"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.1.0",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "jsdom": "^25.0.1",
-    "vitest": "latest"
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/user-event": "14.5.2",
+    "@types/react": "18.3.18",
+    "@types/react-dom": "18.3.5",
+    "jsdom": "25.0.1",
+    "vitest": "2.1.8"
   }
 }
